@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0
+
+### Minor Changes
+
+- [#113](https://github.com/clavicarius/ci-platform/pull/113) [`27ba0ee`](https://github.com/clavicarius/ci-platform/commit/27ba0eef3b1c25b0ed2538b4ee47a81d014dca42) Thanks [@dependabot](https://github.com/apps/dependabot)! - Bump @changesets/changelog-github from 1.0.1 to 2.0.0
+
+### Patch Changes
+
+- [#113](https://github.com/clavicarius/ci-platform/pull/113) [`b648556`](https://github.com/clavicarius/ci-platform/commit/b6485565e634e1988827a32685f4617df2fd6867) Thanks [@dependabot](https://github.com/apps/dependabot)! - Bump @changesets/changelog-github from 1.0.1 to 2.0.0
+
+- [#114](https://github.com/clavicarius/ci-platform/pull/114) [`97cb314`](https://github.com/clavicarius/ci-platform/commit/97cb314af9d3d857dd803e107d5731a48887e977) Thanks [@dependabot](https://github.com/apps/dependabot)! - Bump @changesets/cli from 3.0.3 to 3.1.0
+
 ## 1.1.22
 
 ### Patch Changes
