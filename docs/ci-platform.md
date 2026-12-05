@@ -95,13 +95,14 @@ ci-platform/
 │       ├── security-secret-scan.yml
 │       ├── security-dependency-review.yml
 │       ├── release-github.yml
+│       ├── release-docker.yml            # consumer
 │       ├── release-validate-tags.yml
 │       ├── release-validate-branch.yml
 │       ├── release-validate-tag-immutable.yml
 │       ├── validate-platform.yml         # plattform-intern
 │       ├── maintenance-link-check.yml    # plattform-intern
 │       ├── build-<purpose>.yml           # pipeline-bausteine (geplant)
-│       └── release-docker.yml            # pipeline-bausteine (geplant)
+│       └── test-<purpose>.yml            # pipeline-bausteine (geplant)
 │
 ├── actions/
 │   ├── quality-link-check/
@@ -591,7 +592,7 @@ scripts/validate-<purpose>.sh
 
 - `examples/` — vollständige Consumer-Integrationen (Node, Java, Docker, Monorepo)
 - `tests/` — Workflow-Tests, Integrationstests, Fixtures
-- Pipeline-Bausteine: `build-*`, `test-*`, `release-docker`
+- Weitere Pipeline-Bausteine: `build-*`, `test-*`
 - Integrationstests als Pflichtprüfung in validate-platform
 
 ---

@@ -35,7 +35,7 @@ name: Release
 on:
   push:
     tags:
-      - 'v*'
+      - 'v*.*.*'
 permissions:
   contents: write
   packages: write
@@ -60,7 +60,7 @@ Ohne den GitHub-Release-Job genügt `contents: read`. Der Token benötigt
 Schreibzugriff auf das GHCR-Paket; beim ersten Push kann eine entsprechende
 Paketverknüpfung bzw. Berechtigung notwendig sein.
 
-Ein Push von `v1.4.0` veröffentlicht beispielsweise
+`git push origin v1.4.0` veröffentlicht beispielsweise
 `ghcr.io/user/project:v1.4.0`. Ungültige Tags, nicht existierende Git-Tags,
 fehlende Dockerfiles sowie Build-, Authentifizierungs- oder Push-Fehler lassen
 den Job fehlschlagen. Bei mehreren Plattformen muss der Runner Builds für die
