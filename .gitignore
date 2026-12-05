@@ -21,6 +21,10 @@ vendor/
 # npm
 node_modules/
 
+# Python
+__pycache__/
+*.py[cod]
+
 # IDE
 .vscode/
 .idea/
