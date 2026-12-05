@@ -1,0 +1,94 @@
+name: Release Docker
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Existing Git version tag to build and publish (e.g. v1.4.0).'
+        required: true
+        type: string
+      image:
+        description: 'GHCR image name without a tag. Defaults to ghcr.io/<owner>/<repository>.'
+        required: false
+        type: string
+        default: ''
+      context:
+        description: 'Docker build context.'
+        required: false
+        type: string
+        default: '.'
+      dockerfile:
+        description: 'Path to the Dockerfile.'
+        required: false
+        type: string
+        default: './Dockerfile'
+      platforms:
+        description: 'Comma-separated target platforms.'
+        required: false
+        type: string
+        default: 'linux/amd64'
+    outputs:
+      image:
+        description: 'Published image including its version tag.'
+        value: ${{ jobs.release.outputs.image }}
+      digest:
+        description: 'Published image digest.'
+        value: ${{ jobs.release.outputs.digest }}
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  release:
+    name: Build and publish Docker image
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.image.outputs.image }}
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - name: Validate release and image
+        id: image
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+          IMAGE_NAME: ${{ inputs.image }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$ ]] ||
+            [ "${#RELEASE_TAG}" -gt 128 ]; then
+            echo "::error::Tag must be a Docker-compatible version tag such as v1.4.0."
+            exit 1
+          fi
+          image="${IMAGE_NAME:-ghcr.io/${REPOSITORY,,}}"
+          if [[ ! "$image" =~ ^ghcr\.io/[a-z0-9]+([._-][a-z0-9]+)*(/[a-z0-9]+([._-][a-z0-9]+)*)+$ ]]; then
+            echo "::error::Image must be a lowercase GHCR image name without a tag."
+            exit 1
+          fi
+          echo "image=$image:$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout release tag
+        uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3.11.1
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Build and push image
+        id: build
+        uses: docker/build-push-action@v6.18.0
+        with:
+          context: ${{ inputs.context }}
+          file: ${{ inputs.dockerfile }}
+          platforms: ${{ inputs.platforms }}
+          push: true
+          tags: ${{ steps.image.outputs.image }}

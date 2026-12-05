@@ -20,6 +20,7 @@
 - [Quality Markdown](workflow-quality-markdown)
 - [Quality YAML](workflow-quality-yaml)
 - [Release GitHub](workflow-release-github)
+- [Release Docker](workflow-release-docker)
 - [Release Validate Branch](workflow-release-validate-branch)
 - [Release Validate Tag Immutable](workflow-release-validate-tag-immutable)
 - [Release Validate Tags](workflow-release-validate-tags)
