@@ -1,0 +1,125 @@
+name: Quality Test
+
+on:
+  workflow_call:
+    inputs:
+      framework:
+        description: 'Test framework: php, python, javascript, or dotnet'
+        required: true
+        type: string
+      runtime-version:
+        description: Runtime version (defaults depend on the framework)
+        required: false
+        type: string
+        default: ''
+      working-directory:
+        description: Project directory relative to the repository root
+        required: false
+        type: string
+        default: '.'
+      artifact-name:
+        description: Unique name for the test results artifact
+        required: false
+        type: string
+        default: 'test-results'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Run tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - name: Validate framework
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        env:
+          FRAMEWORK: ${{ inputs.framework }}
+        run: |
+          case "$FRAMEWORK" in
+            php|python|javascript|dotnet) ;;
+            *) echo "::error::Unsupported framework: $FRAMEWORK"; exit 1 ;;
+          esac
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        if: inputs.framework == 'php'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ inputs.runtime-version || '8.3' }}
+          coverage: xdebug
+
+      - name: Set up Python
+        if: inputs.framework == 'python'
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ inputs.runtime-version || '3.12' }}
+
+      - name: Set up Node.js
+        if: inputs.framework == 'javascript'
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.runtime-version || '24' }}
+          package-manager-cache: false
+
+      - name: Set up .NET
+        if: inputs.framework == 'dotnet'
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: ${{ inputs.runtime-version || '8.0.x' }}
+
+      - name: Install PHP dependencies
+        if: inputs.framework == 'php'
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Install Python dependencies
+        if: inputs.framework == 'python'
+        run: python -m pip install -r requirements.txt
+
+      - name: Install JavaScript dependencies
+        if: inputs.framework == 'javascript'
+        run: npm ci
+
+      - name: Restore .NET dependencies
+        if: inputs.framework == 'dotnet'
+        run: dotnet restore
+
+      - name: Run PHPUnit
+        if: inputs.framework == 'php'
+        run: |
+          mkdir -p test-results
+          vendor/bin/phpunit --log-junit test-results/junit.xml \
+            --coverage-clover test-results/coverage.xml
+
+      - name: Run pytest
+        if: inputs.framework == 'python'
+        run: |
+          mkdir -p test-results
+          python -m pytest --junitxml=test-results/junit.xml \
+            --cov --cov-report=xml:test-results/coverage.xml
+
+      - name: Run npm test
+        if: inputs.framework == 'javascript'
+        run: npm test
+
+      - name: Run dotnet test
+        if: inputs.framework == 'dotnet'
+        run: >-
+          dotnet test --no-restore --logger trx
+          --collect:"XPlat Code Coverage" --results-directory test-results
+
+      - name: Upload test results and coverage
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: ${{ inputs.working-directory }}/test-results/
+          if-no-files-found: warn
