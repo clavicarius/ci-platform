@@ -188,6 +188,9 @@ jobs:
 ## Composite Actions
 
 Composite Actions kapseln wiederverwendbare Schrittfolgen innerhalb eines Jobs.
+Workflows beschränken sich möglichst auf Trigger, Berechtigungen, öffentliche API
+und Job-Orchestrierung; wiederverwendbare Implementierungsschritte werden in
+Composite Actions ausgelagert, komplexe Shell-Logik in interne Skripte.
 
 Ablageort:
 

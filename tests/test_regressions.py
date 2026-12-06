@@ -39,21 +39,32 @@ def action_run_block(path, step_name):
 class RegressionTests(unittest.TestCase):
     def test_issue_9_docker_release_contract_and_validation(self):
         workflow = (ROOT / ".github/workflows/release-docker.yml").read_text()
+        action_path = ROOT / "actions/release-docker/action.yml"
+        action = action_path.read_text()
         self.assertIn("workflow_call:", workflow)
         self.assertIn("contents: read", workflow)
         self.assertIn("packages: write", workflow)
-        self.assertIn("ref: refs/tags/${{ inputs.tag }}", workflow)
-        self.assertIn("persist-credentials: false", workflow)
-        self.assertIn("registry: ghcr.io", workflow)
-        self.assertIn("password: ${{ github.token }}", workflow)
-        self.assertIn("push: true", workflow)
-        self.assertIn("tags: ${{ steps.image.outputs.image }}", workflow)
-        self.assertIn("digest: ${{ steps.build.outputs.digest }}", workflow)
+        self.assertIn("uses: clavicarius/ci-platform/actions/release-docker@v1", workflow)
+        for name in ("tag", "image", "context", "dockerfile", "platforms"):
+            self.assertIn(f"{name}: ${{{{ inputs.{name} }}}}", workflow)
+        for name in ("image", "digest"):
+            self.assertIn(f"{name}: ${{{{ steps.release.outputs.{name} }}}}", workflow)
+        self.assertIn("ref: refs/tags/${{ inputs.tag }}", action)
+        self.assertIn("persist-credentials: false", action)
+        self.assertIn("uses: docker/setup-buildx-action@v3.11.1", action)
+        self.assertIn("uses: docker/login-action@v3.6.0", action)
+        self.assertIn("registry: ghcr.io", action)
+        self.assertIn("password: ${{ github.token }}", action)
+        self.assertIn("uses: docker/build-push-action@v6.18.0", action)
+        self.assertIn("context: ${{ inputs.context }}", action)
+        self.assertIn("file: ${{ inputs.dockerfile }}", action)
+        self.assertIn("platforms: ${{ inputs.platforms }}", action)
+        self.assertIn("push: true", action)
+        self.assertIn("tags: ${{ steps.image.outputs.image }}", action)
+        self.assertIn("value: ${{ steps.image.outputs.image }}", action)
+        self.assertIn("value: ${{ steps.build.outputs.digest }}", action)
 
-        validation = workflow.split("      - name: Validate release and image\n", 1)[
-            1
-        ].split("        run: |\n", 1)[1].split("\n      - name:", 1)[0]
-        validation = textwrap.dedent(validation)
+        validation = action_run_block(action_path, "Validate release and image")
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "output"
             for tag, image, expected in (

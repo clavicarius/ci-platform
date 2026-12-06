@@ -4,8 +4,8 @@ Datei: `.github/workflows/release-docker.yml`
 
 Der wiederverwendbare Workflow baut ein Docker-Image aus einem vorhandenen
 Git-Versionstag und veröffentlicht es unter demselben Tag in GitHub Container
-Registry (GHCR). Ein `build-docker`-Workflow existiert noch nicht; der Build
-erfolgt daher direkt mit Docker Buildx.
+Registry (GHCR). Die [Composite Action](Actions#release-docker) `release-docker`
+kapselt Validierung, Checkout, Build mit Docker Buildx und Veröffentlichung.
 
 ## Inputs und Outputs
 
