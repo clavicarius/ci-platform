@@ -30,6 +30,7 @@ Jeder Workflow wird separat dokumentiert und beschreibt:
 | [Quality Link Check](https://github.com/clavicarius/ci-platform/wiki/workflow-quality-link-check) | Ja | Prüft Links und verwaltet automatisch Reports |
 | [Quality Lint](https://github.com/clavicarius/ci-platform/wiki/workflow-quality-lint) | Ja | Führt einheitliche Codequalitätsprüfungen durch |
 | [Quality Markdown](https://github.com/clavicarius/ci-platform/wiki/workflow-quality-markdown) | Ja | Prüft Markdown-Syntax, Struktur und Links |
+| [Quality Test](https://github.com/clavicarius/ci-platform/wiki/workflow-quality-test) | Ja | Führt Tests aus und stellt Reports und Coverage bereit |
 | [Quality YAML](https://github.com/clavicarius/ci-platform/wiki/workflow-quality-yaml) | Ja | Prüft YAML-Dateien auf Syntax und Struktur |
 | [Release GitHub](https://github.com/clavicarius/ci-platform/wiki/workflow-release-github) | Ja | Erstellt GitHub Releases für bestehende Git Tags |
 | [Release Validate Tags](https://github.com/clavicarius/ci-platform/wiki/workflow-release-validate-tags) | Ja | Prüft Tag-Format und Monotonie |
