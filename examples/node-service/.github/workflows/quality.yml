@@ -1,0 +1,17 @@
+name: Quality
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: clavicarius/ci-platform/.github/workflows/quality-test.yml@v1
+    with:
+      framework: javascript
+      runtime-version: '24'

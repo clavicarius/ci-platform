@@ -1,0 +1,45 @@
+name: CI Bundle
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    uses: clavicarius/ci-platform/.github/workflows/quality-test.yml@v1
+    with:
+      framework: javascript
+      runtime-version: '24'
+
+  lint:
+    uses: clavicarius/ci-platform/.github/workflows/quality-lint.yml@v1
+    with:
+      javascript: true
+
+  yaml:
+    uses: clavicarius/ci-platform/.github/workflows/quality-yaml.yml@v1
+
+  codeql:
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: clavicarius/ci-platform/.github/workflows/security-codeql.yml@v1
+    with:
+      languages: '["javascript"]'
+
+  secret-scan:
+    permissions:
+      contents: read
+      pull-requests: read
+      security-events: read
+    uses: clavicarius/ci-platform/.github/workflows/security-secret-scan.yml@v1
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    uses: clavicarius/ci-platform/.github/workflows/security-dependency-review.yml@v1
