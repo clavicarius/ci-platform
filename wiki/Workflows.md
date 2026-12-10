@@ -31,6 +31,7 @@ Jeder Workflow wird separat dokumentiert und beschreibt:
 | [Quality Test](workflow-quality-test) | Ja | Führt Tests aus und stellt Reports und Coverage bereit |
 | [Quality YAML](workflow-quality-yaml) | Ja | Prüft YAML-Dateien auf Syntax und Struktur |
 | [Release GitHub](workflow-release-github) | Ja | Erstellt GitHub Releases für bestehende Git Tags |
+| [Release Docker](workflow-release-docker) | Ja | Veröffentlicht versionierte Docker-Images in GHCR |
 | [Release Validate Tags](workflow-release-validate-tags) | Ja | Prüft Tag-Format und Monotonie |
 | [Release Validate Tag Immutable](workflow-release-validate-tag-immutable) | Ja | Lehnt Tag-Updates (Force-Push) ab |
 | [Release Validate Branch](workflow-release-validate-branch) | Ja | Prüft, ob Tag auf dem Release-Branch liegt |
