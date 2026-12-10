@@ -139,24 +139,20 @@ Beispiel:
 
 # Consumer-Integration
 
-Consumer-Repositories binden die Plattform flexibel ein — als einzelne Workflows oder als
-Basis-Set-Bundle. Die Reusable Workflows laufen dabei im Kontext des aufrufenden Repositories.
-
-```yaml
-permissions:
-  contents: read
-  issues: write
-
-jobs:
-  quality:
-    uses: clavicarius/ci-platform/.github/workflows/quality-base-set.yml@v1
-```
+Consumer-Repositories binden die Plattform über einzelne `workflow_call`-Workflows ein.
+Ein veröffentlichter, aufrufbarer Basis-Set-Bundle-Workflow ist derzeit nicht verfügbar;
+Consumer können mehrere Einzelworkflows in einem eigenen Workflow kombinieren. Die Reusable
+Workflows laufen dabei im Kontext des aufrufenden Repositorys.
 
 ```yaml
 jobs:
   link-check:
     uses: clavicarius/ci-platform/.github/workflows/quality-link-check.yml@v1
 ```
+
+Kopierbare Integrationen für Node.js, Java, Docker und Monorepos finden sich in
+[`examples/`](examples/). Das Monorepo-Beispiel zeigt die Kombination mehrerer Quality-
+und Security-Workflows als Consumer-eigenes Bundle.
 
 Wichtige Regeln:
 

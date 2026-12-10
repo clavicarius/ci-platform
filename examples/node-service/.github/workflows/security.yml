@@ -1,0 +1,27 @@
+name: Security
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  codeql:
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: clavicarius/ci-platform/.github/workflows/security-codeql.yml@v1
+    with:
+      languages: '["javascript"]'
+
+  secret-scan:
+    permissions:
+      contents: read
+      pull-requests: read
+      security-events: read
+    uses: clavicarius/ci-platform/.github/workflows/security-secret-scan.yml@v1
