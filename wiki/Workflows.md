@@ -28,6 +28,7 @@ Jeder Workflow wird separat dokumentiert und beschreibt:
 | [Quality Link Check](workflow-quality-link-check) | Ja | Prüft Links und verwaltet automatisch Reports |
 | [Quality Lint](workflow-quality-lint) | Ja | Führt einheitliche Codequalitätsprüfungen durch |
 | [Quality Markdown](workflow-quality-markdown) | Ja | Prüft Markdown-Syntax, Struktur und Links |
+| [Quality Test](workflow-quality-test) | Ja | Führt Tests aus und stellt Reports und Coverage bereit |
 | [Quality YAML](workflow-quality-yaml) | Ja | Prüft YAML-Dateien auf Syntax und Struktur |
 | [Release GitHub](workflow-release-github) | Ja | Erstellt GitHub Releases für bestehende Git Tags |
 | [Release Docker](workflow-release-docker) | Ja | Veröffentlicht versionierte Docker-Images in GHCR |
