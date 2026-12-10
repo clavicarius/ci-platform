@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.0
+
+### Minor Changes
+
+- [#117](https://github.com/clavicarius/ci-platform/pull/117) [`da3f6a5`](https://github.com/clavicarius/ci-platform/commit/da3f6a5f4d5e554d817a4a57f1e4d63f9d163f12) Thanks [@clavicarius](https://github.com/clavicarius)! - Add a reusable test workflow for PHPUnit, pytest, npm test, and dotnet test.
+
+- [#113](https://github.com/clavicarius/ci-platform/pull/113) [`27ba0ee`](https://github.com/clavicarius/ci-platform/commit/27ba0eef3b1c25b0ed2538b4ee47a81d014dca42) Thanks [@dependabot](https://github.com/apps/dependabot)! - Bump @changesets/changelog-github from 1.0.1 to 2.0.0
+
+### Patch Changes
+
+- [#113](https://github.com/clavicarius/ci-platform/pull/113) [`b648556`](https://github.com/clavicarius/ci-platform/commit/b6485565e634e1988827a32685f4617df2fd6867) Thanks [@dependabot](https://github.com/apps/dependabot)! - Bump @changesets/changelog-github from 1.0.1 to 2.0.0
+
+- [#114](https://github.com/clavicarius/ci-platform/pull/114) [`97cb314`](https://github.com/clavicarius/ci-platform/commit/97cb314af9d3d857dd803e107d5731a48887e977) Thanks [@dependabot](https://github.com/apps/dependabot)! - Bump @changesets/cli from 3.0.3 to 3.1.0
+
 ## 1.1.22
 
 ### Patch Changes
