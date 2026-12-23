@@ -1,0 +1,58 @@
+name: Release Docker
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Existing Git version tag to build and publish (e.g. v1.4.0).'
+        required: true
+        type: string
+      image:
+        description: 'GHCR image name without a tag. Defaults to ghcr.io/<owner>/<repository>.'
+        required: false
+        type: string
+        default: ''
+      context:
+        description: 'Docker build context.'
+        required: false
+        type: string
+        default: '.'
+      dockerfile:
+        description: 'Path to the Dockerfile.'
+        required: false
+        type: string
+        default: './Dockerfile'
+      platforms:
+        description: 'Comma-separated target platforms.'
+        required: false
+        type: string
+        default: 'linux/amd64'
+    outputs:
+      image:
+        description: 'Published image including its version tag.'
+        value: ${{ jobs.release.outputs.image }}
+      digest:
+        description: 'Published image digest.'
+        value: ${{ jobs.release.outputs.digest }}
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  release:
+    name: Build and publish Docker image
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.release.outputs.image }}
+      digest: ${{ steps.release.outputs.digest }}
+    steps:
+      - name: Release Docker image
+        id: release
+        uses: clavicarius/ci-platform/actions/release-docker@v1
+        with:
+          tag: ${{ inputs.tag }}
+          image: ${{ inputs.image }}
+          context: ${{ inputs.context }}
+          dockerfile: ${{ inputs.dockerfile }}
+          platforms: ${{ inputs.platforms }}

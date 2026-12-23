@@ -93,6 +93,10 @@ ci-platform/
 | `docs/ci-platform.md` | Soll-Zielbild und Architektur-Spezifikation |
 | [GitHub Wiki Home](https://github.com/clavicarius/ci-platform/wiki/Home) (`wiki/`) | Allgemeine Architektur- und Release-Wissensseiten |
 
+Workflows beschränken sich möglichst auf Trigger, Berechtigungen, öffentliche API
+und Job-Orchestrierung. Wiederverwendbare Implementierungsschritte gehören in
+Composite Actions, komplexe Shell-Logik in interne Skripte.
+
 ## Consumer-API vs. Plattform-intern
 
 | Typ | Zweck | Einbindbar per `uses:` |

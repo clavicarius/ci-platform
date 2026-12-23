@@ -37,6 +37,74 @@ def action_run_block(path, step_name):
 
 
 class RegressionTests(unittest.TestCase):
+    def test_issue_9_docker_release_contract_and_validation(self):
+        workflow = (ROOT / ".github/workflows/release-docker.yml").read_text()
+        action_path = ROOT / "actions/release-docker/action.yml"
+        action = action_path.read_text()
+        self.assertIn("workflow_call:", workflow)
+        self.assertIn("contents: read", workflow)
+        self.assertIn("packages: write", workflow)
+        self.assertIn("uses: clavicarius/ci-platform/actions/release-docker@v1", workflow)
+        for name in ("tag", "image", "context", "dockerfile", "platforms"):
+            self.assertIn(f"{name}: ${{{{ inputs.{name} }}}}", workflow)
+        for name in ("image", "digest"):
+            self.assertIn(f"{name}: ${{{{ steps.release.outputs.{name} }}}}", workflow)
+        self.assertIn("ref: refs/tags/${{ inputs.tag }}", action)
+        self.assertIn("persist-credentials: false", action)
+        self.assertIn("uses: docker/setup-buildx-action@v3.11.1", action)
+        self.assertIn("uses: docker/login-action@v3.6.0", action)
+        self.assertIn("registry: ghcr.io", action)
+        self.assertIn("password: ${{ github.token }}", action)
+        self.assertIn("uses: docker/build-push-action@v6.18.0", action)
+        self.assertIn("context: ${{ inputs.context }}", action)
+        self.assertIn("file: ${{ inputs.dockerfile }}", action)
+        self.assertIn("platforms: ${{ inputs.platforms }}", action)
+        self.assertIn("push: true", action)
+        self.assertIn("tags: ${{ steps.image.outputs.image }}", action)
+        self.assertIn("value: ${{ steps.image.outputs.image }}", action)
+        self.assertIn("value: ${{ steps.build.outputs.digest }}", action)
+
+        validation = action_run_block(action_path, "Validate release and image")
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "output"
+            for tag, image, expected in (
+                ("v1.4.0", "", "ghcr.io/myorg/myrepo:v1.4.0"),
+                ("v1.4.0-rc.1", "ghcr.io/myorg/app", "ghcr.io/myorg/app:v1.4.0-rc.1"),
+            ):
+                with self.subTest(tag=tag):
+                    output.write_text("")
+                    result = run(
+                        ["bash", "-c", validation],
+                        env={
+                            "RELEASE_TAG": tag,
+                            "IMAGE_NAME": image,
+                            "REPOSITORY": "MyOrg/MyRepo",
+                            "GITHUB_OUTPUT": str(output),
+                        },
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(output.read_text(), f"image={expected}\n")
+
+            for tag, image in (
+                ("main", ""),
+                ("v1.2.3+build", ""),
+                ("v1.2.3\nmalicious=value", ""),
+                ("v1.2.3-" + "a" * 122, ""),
+                ("v1.2.3", "docker.io/myorg/app"),
+                ("v1.2.3", "ghcr.io/myorg/app:latest"),
+            ):
+                with self.subTest(tag=tag, image=image):
+                    result = run(
+                        ["bash", "-c", validation],
+                        env={
+                            "RELEASE_TAG": tag,
+                            "IMAGE_NAME": image,
+                            "REPOSITORY": "MyOrg/MyRepo",
+                            "GITHUB_OUTPUT": str(output),
+                        },
+                    )
+                    self.assertNotEqual(result.returncode, 0)
+
     def test_quality_lint_python_setup_does_not_require_dependency_manifest(self):
         action = (ROOT / "actions/quality-lint/action.yml").read_text()
         setup_python = action.split("    - name: Setup Python\n", 1)[1].split(
